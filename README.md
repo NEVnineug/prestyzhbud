@@ -14,6 +14,24 @@ npm run check   # перевірка dist/: биті посилання, alt, h1
 
 Потрібен Node.js 18+. Встановлювати пакети не потрібно.
 
+## Перегляд на GitHub Pages
+
+Workflow `.github/workflows/pages.yml` при кожному push збирає сайт з базовим шляхом
+репозиторію і публікує його на `https://<власник>.github.io/<репозиторій>/`.
+Цю копію закрито від індексації (`noindex` + `robots.txt`), щоб вона не конкурувала з основним доменом.
+
+Одноразове налаштування: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Перезапуск: вкладка **Actions → Deploy preview to GitHub Pages → Run workflow**.
+
+Локально так само можна зібрати версію для підпапки:
+
+```bash
+BASE_PATH=/prestyzhbud OUT_DIR=_site PREVIEW=1 npm run build
+BASE_PATH=/prestyzhbud OUT_DIR=_site node scripts/check.mjs
+```
+
+На Pages немає PHP, тому форма замість відправки показує телефон і готовий лист на email.
+
 ## Розгортання
 
 Вміст `dist/` завантажується в корінь хостингу. Для форм потрібен **PHP** (Apache + `mail()`).

@@ -1,14 +1,17 @@
 // Static QA for the built site (dist/): broken internal links & assets, missing alt,
 // <h1> count, duplicate <title>/description, missing canonical. Exit code 1 on errors.
 // Usage: npm run check   (run `npm run build` first)
+//        BASE_PATH=/prestyzhbud OUT_DIR=_site node scripts/check.mjs   (GitHub Pages build)
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const dist = join(root, 'dist');
+const outDir = process.env.OUT_DIR || 'dist';
+const BASE = (process.env.BASE_PATH || '').replace(/\/+$/, '');
+const dist = join(root, outDir);
 if (!existsSync(dist)) {
-  console.error('dist/ not found — run `npm run build` first');
+  console.error(`${outDir}/ not found — run \`npm run build\` first`);
   process.exit(1);
 }
 
@@ -29,6 +32,10 @@ const resolveUrl = (url, fromFile) => {
   let u = url.split('#')[0].split('?')[0];
   if (!u) return null; // pure fragment
   try { u = decodeURI(u); } catch { /* keep raw */ }
+  if (BASE && u.startsWith('/')) {
+    if (u !== BASE && !u.startsWith(BASE + '/')) return { missingBase: true };
+    u = u.slice(BASE.length) || '/';
+  }
   const base = u.startsWith('/') ? join(dist, u) : join(dirname(fromFile), u);
   if (u.endsWith('/')) return join(base, 'index.html');
   return base;
@@ -46,9 +53,10 @@ for (const file of htmlFiles) {
     const urls = attr === 'srcset' ? value.split(',').map((s) => s.trim().split(/\s+/)[0]) : [value];
     for (const url of urls) {
       if (!url || /^(https?:|mailto:|tel:|data:|javascript:|#)/.test(url)) continue;
-      if (url === '/send.php') { if (!existsSync(join(dist, 'send.php'))) errors.push(`${page}: send.php missing`); continue; }
+      if (url === BASE + '/send.php') { if (!existsSync(join(dist, 'send.php'))) errors.push(`${page}: send.php missing`); continue; }
       const target = resolveUrl(url, file);
-      if (target && !existsSync(target)) errors.push(`${page}: broken ${attr} → ${url}`);
+      if (target && target.missingBase) errors.push(`${page}: ${attr} without base path ${BASE} → ${url}`);
+      else if (target && !existsSync(target)) errors.push(`${page}: broken ${attr} → ${url}`);
     }
   }
 
@@ -89,10 +97,19 @@ for (const file of htmlFiles) {
 for (const [t, ps] of titles) if (ps.length > 1) errors.push(`duplicate title "${t}": ${ps.join(', ')}`);
 for (const [d, ps] of descs) if (ps.length > 1) warnings.push(`duplicate description: ${ps.join(', ')}`);
 
+// CSS url() targets resolve
+for (const css of files.filter((f) => f.endsWith('.css'))) {
+  for (const [, u] of readFileSync(css, 'utf8').matchAll(/url\(['"]?(\/[^'")]+)/g)) {
+    const t = resolveUrl(u, css);
+    if (t && t.missingBase) errors.push(`${relative(dist, css)}: url() without base path → ${u}`);
+    else if (t && !existsSync(t)) errors.push(`${relative(dist, css)}: broken url() → ${u}`);
+  }
+}
+
 // sitemap entries resolve
 const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
 for (const [, loc] of sitemap.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)) {
-  const t = resolveUrl(loc, join(dist, 'index.html'));
+  const t = join(dist, decodeURI(loc), loc.endsWith('/') ? 'index.html' : '');
   if (!existsSync(t)) errors.push(`sitemap: ${loc} not built`);
 }
 

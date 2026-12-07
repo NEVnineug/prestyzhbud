@@ -610,7 +610,7 @@ export function notFoundPage(ctx) {
     </div>
   </div>
 </section>`;
-  return page({ ...ctx, title: 'Сторінку не знайдено — Престижбуд', description: 'Сторінку не знайдено.', path: '/404.html', noindex: true }, body);
+  return page({ ...ctx, title: 'Сторінку не знайдено — Престижбуд', description: 'Сторінку не знайдено. Перейдіть на головну, до послуг або обʼєктів будівельної компанії «Престижбуд».', path: '/404.html', noindex: true }, body);
 }
 
 /* ───────────────────────── redirect stubs (old duplicate URLs) */

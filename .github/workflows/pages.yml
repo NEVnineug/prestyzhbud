@@ -1,0 +1,60 @@
+# Builds the site and publishes a preview to GitHub Pages:
+#   https://<owner>.github.io/<repo>/
+# Repository Settings → Pages → "Build and deployment" → Source must be "GitHub Actions".
+name: Deploy preview to GitHub Pages
+
+on:
+  push:
+    branches: [claude/great-pascal-5rxvs0, main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build (with Pages base path)
+        run: npm run build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          OUT_DIR: _site
+          PREVIEW: '1'
+
+      - name: Check links and SEO basics
+        run: node scripts/check.mjs
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          OUT_DIR: _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
