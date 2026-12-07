@@ -1,0 +1,54 @@
+# Престижбуд — Apache config for the static build
+Options -Indexes
+DirectoryIndex index.html
+AddDefaultCharset UTF-8
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Force HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # Drop www
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+  # Legacy URLs from the WordPress site → new canonical pages (301)
+  RewriteRule ^myservice/construction-machinery/?$ /myservice/orenda-budtechnika/ [L,R=301]
+  RewriteRule ^myservice/?$ /our-services/ [L,R=301]
+  RewriteRule ^projects/page/\d+/?$ /projects/ [L,R=301]
+  RewriteRule ^%D0%B7%D0%B2%D1%8F%D0%B6%D1%96%D1%82%D1%8C%D1%81%D1%8F-%D0%B7-%D0%BD%D0%B0%D0%BC%D0%B8/?$ /contact/ [L,R=301,NE]
+  RewriteRule ^звяжіться-з-нами/?$ /contact/ [L,R=301]
+  RewriteRule ^(feed|comments/feed|wp-json|xmlrpc\.php)(/.*)?$ / [L,R=301]
+
+  # Add trailing slash to directory URLs
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^(.*[^/])$ /$1/ [L,R=301]
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/json application/xml text/plain application/manifest+json
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 6 months"
+  ExpiresByType image/svg+xml "access plus 6 months"
+  ExpiresByType image/png "access plus 6 months"
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+AddType font/woff2 .woff2
+AddType application/manifest+json .webmanifest
+AddType image/webp .webp
