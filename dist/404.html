@@ -106,21 +106,145 @@
   </nav>
 </div>
 <main id="main" tabindex="-1">
-<section class="nf">
-  <div class="container nf__inner">
-    <svg class="arch-lines nf__arch" viewBox="0 0 400 210" fill="none" aria-hidden="true" focusable="false">
-  <path d="M10 205a190 190 0 0 1 380 0" stroke="currentColor" stroke-width="1.5"/>
-  <path d="M34 205a166 166 0 0 1 332 0" stroke="currentColor" stroke-width="1.5"/>
-  <path d="M34.0 205.0L10.0 205.0" stroke="currentColor" stroke-width="1.5"/><path d="M36.5 176.2L12.9 172.0" stroke="currentColor" stroke-width="1.5"/><path d="M44.0 148.2L21.5 140.0" stroke="currentColor" stroke-width="1.5"/><path d="M56.2 122.0L35.5 110.0" stroke="currentColor" stroke-width="1.5"/><path d="M72.8 98.3L54.5 82.9" stroke="currentColor" stroke-width="1.5"/><path d="M93.3 77.8L77.9 59.5" stroke="currentColor" stroke-width="1.5"/><path d="M117.0 61.2L105.0 40.5" stroke="currentColor" stroke-width="1.5"/><path d="M143.2 49.0L135.0 26.5" stroke="currentColor" stroke-width="1.5"/><path d="M171.2 41.5L167.0 17.9" stroke="currentColor" stroke-width="1.5"/><path d="M200.0 39.0L200.0 15.0" stroke="currentColor" stroke-width="1.5"/><path d="M228.8 41.5L233.0 17.9" stroke="currentColor" stroke-width="1.5"/><path d="M256.8 49.0L265.0 26.5" stroke="currentColor" stroke-width="1.5"/><path d="M283.0 61.2L295.0 40.5" stroke="currentColor" stroke-width="1.5"/><path d="M306.7 77.8L322.1 59.5" stroke="currentColor" stroke-width="1.5"/><path d="M327.2 98.3L345.5 82.9" stroke="currentColor" stroke-width="1.5"/><path d="M343.8 122.0L364.5 110.0" stroke="currentColor" stroke-width="1.5"/><path d="M356.0 148.2L378.5 140.0" stroke="currentColor" stroke-width="1.5"/><path d="M363.5 176.2L387.1 172.0" stroke="currentColor" stroke-width="1.5"/><path d="M366.0 205.0L390.0 205.0" stroke="currentColor" stroke-width="1.5"/>
-</svg>
-    <p class="nf__code">404</p>
-    <h1 class="phero__title">Сторінку не знайдено</h1>
-    <p class="phero__lead">Можливо, її перенесли або адреса введена з помилкою. Скористайтеся навігацією або поверніться на головну.</p>
-    <div class="phero__actions">
-      <a class="btn btn--primary" href="/">На головну <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      <a class="btn btn--outline" href="/our-services/">Послуги</a>
-      <a class="btn btn--outline" href="/projects/">Обʼєкти</a>
+<style>
+.pb404{position:relative;padding-block:clamp(2.5rem,1.5rem + 4vw,6rem);background:var(--paper);overflow:hidden}
+.pb404__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(2rem,4vw,4.5rem);align-items:center}
+.pb404__title{font-size:clamp(2.2rem,1.5rem + 2.8vw,3.9rem);max-width:16ch;margin-top:1rem}
+.pb404__title span{color:var(--orange-ink)}
+.pb404__lead{margin-top:1.25rem;max-width:52ch;font-size:var(--fs-lg);color:var(--muted)}
+.pb404 .phero__actions{margin-top:1.75rem}
+.pb404__label{margin:2.25rem 0 .75rem;font-family:var(--font-display);font-size:var(--fs-xs);font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.pb404__links{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;margin:0;padding:0}
+.pb404__links a{display:inline-flex;align-items:center;min-height:42px;padding:.45rem 1rem;border:1px solid var(--line-strong);border-radius:999px;background:var(--white);font-family:var(--font-display);font-size:var(--fs-sm);color:var(--text);text-decoration:none;transition:border-color .2s var(--ease),background .2s var(--ease)}
+.pb404__links a:hover{border-color:var(--orange);background:var(--orange-tint)}
+.pb404__phone{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .75rem;margin-top:1.75rem;color:var(--muted)}
+.pb404__phone .icon{width:20px;height:20px;color:var(--orange-ink)}
+.pb404__phone a{font-family:var(--font-display);font-weight:500;font-size:1.125rem;color:var(--text);text-decoration:none;border-bottom:2px solid var(--orange)}
+.pb404__phone a:hover{color:var(--orange-ink)}
+.pb404__art{margin:0;width:100%;max-width:600px;justify-self:center}
+.pb404__art svg{display:block;width:100%;height:auto}
+.pb404__arm{transform-origin:428px 252px;animation:pb404Dig 4.2s ease-in-out infinite}
+.pb404__bucket{transform-origin:318px 330px;animation:pb404Bucket 4.2s ease-in-out infinite}
+.pb404__lamp{animation:pb404Blink 1.2s steps(2,jump-none) infinite}
+.pb404__dust{animation:pb404Dust 4.2s ease-out infinite;opacity:0}
+.pb404__dust:nth-of-type(2){animation-delay:.25s}
+.pb404__dust:nth-of-type(3){animation-delay:.5s}
+@keyframes pb404Dig{0%,100%{transform:rotate(0)}45%,55%{transform:rotate(11deg)}}
+@keyframes pb404Bucket{0%,100%{transform:rotate(0)}45%,55%{transform:rotate(-24deg)}}
+@keyframes pb404Blink{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes pb404Dust{0%,10%{opacity:0;transform:translate(0,0)}25%{opacity:.8}60%,100%{opacity:0;transform:translate(-10px,-26px)}}
+@media (max-width:960px){
+  .pb404__grid{grid-template-columns:1fr}
+  .pb404__art{order:-1;max-width:520px}
+}
+@media (max-width:520px){
+  .pb404 .phero__actions .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .pb404 *{animation:none!important}
+}
+</style>
+<section class="pb404" aria-labelledby="pb404-title">
+  <div class="container pb404__grid">
+    <div>
+      <p class="eyebrow">Помилка 404</p>
+      <h1 class="pb404__title" id="pb404-title">Тут поки що <span>котлован</span></h1>
+      <p class="pb404__lead">Сторінки за цією адресою немає: можливо, її перенесли або в адресі помилка. Поки екскаватор працює, перегляньте готові обʼєкти та послуги.</p>
+      <div class="phero__actions">
+        <a class="btn btn--primary" href="/">На головну <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--outline" href="/projects/">Наші обʼєкти</a>
+      </div>
+      <p class="pb404__label">Куди можна перейти</p>
+      <ul class="pb404__links" aria-label="Основні розділи сайту">
+        <li><a href="/our-services/">Усі послуги</a></li>
+        <li><a href="/myservice/design-build/">Будинки під ключ</a></li>
+        <li><a href="/myservice/general-constraction/">Генеральний підряд</a></li>
+        <li><a href="/myservice/proektuvannya/">Проектування</a></li>
+        <li><a href="/myservice/orenda-budtechnika/">Оренда техніки</a></li>
+        <li><a href="/projects/">Обʼєкти</a></li>
+        <li><a href="/about/">Про компанію</a></li>
+        <li><a href="/contact/">Контакти</a></li>
+      </ul>
+      <p class="pb404__phone"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 6.9 6.9l1.3-2 4 1.6V19a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><span>Розрахувати вартість:</span> <a href="tel:+380673146086">+38 (067) 314-60-86</a></p>
     </div>
+    <figure class="pb404__art" aria-hidden="true">
+      <svg viewBox="0 0 600 440" focusable="false">
+        <defs>
+          <pattern id="pb404soil" width="22" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1.4" fill="#b9ad9b"/><circle cx="15" cy="11" r="1" fill="#b9ad9b"/><circle cx="18" cy="3" r=".8" fill="#a89a85"/></pattern>
+        </defs>
+        <path d="M38 330a262 262 0 0 1 524 0M64 330a236 236 0 0 1 472 0M64.0 330.0L38.0 330.0M67.6 289.0L42.0 284.5M78.2 249.3L53.8 240.4M95.6 212.0L73.1 199.0M119.2 178.3L99.3 161.6M148.3 149.2L131.6 129.3M182.0 125.6L169.0 103.1M219.3 108.2L210.4 83.8M259.0 97.6L254.5 72.0M300.0 94.0L300.0 68.0M341.0 97.6L345.5 72.0M380.7 108.2L389.6 83.8M418.0 125.6L431.0 103.1M451.7 149.2L468.4 129.3M480.8 178.3L500.7 161.6M504.4 212.0L526.9 199.0M521.8 249.3L546.2 240.4M532.4 289.0L558.0 284.5M536.0 330.0L562.0 330.0" fill="none" stroke="#ff8f03" stroke-width="1.6" opacity=".55"/>
+
+        <!-- ground cross-section with the pit -->
+        <path d="M0 330H246L266 404H382L402 330H600V440H0Z" fill="#e3dace"/>
+        <path d="M0 330H246L266 404H382L402 330H600V440H0Z" fill="url(#pb404soil)"/>
+        <path d="M0 372H257M391 372H600" stroke="#cfc4b4" stroke-width="2"/>
+        <path d="M246 330L266 404H382L402 330" fill="#cfc4b4" fill-opacity=".45" stroke="#14141c" stroke-width="2" stroke-dasharray="7 6"/>
+        <path d="M0 330H246M402 330H600" stroke="#14141c" stroke-width="2.5"/>
+        <path d="M276 404c10-14 22-16 34-8s30 2 46-6 18 4 26 14Z" fill="#c9bba6"/>
+
+        <!-- information board: "паспорт обʼєкта" -->
+        <g>
+          <path d="M58 240V330M210 240V330" stroke="#272733" stroke-width="6"/>
+          <rect x="20" y="58" width="228" height="186" rx="4" fill="#14141c"/>
+          <rect x="20" y="58" width="228" height="34" rx="4" fill="#ff8f03"/>
+          <rect x="20" y="80" width="228" height="12" fill="#ff8f03"/>
+          <text x="134" y="80" text-anchor="middle" fill="#14141c" font-family="Rubik, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">ПАСПОРТ ОБʼЄКТА</text>
+          <text x="38" y="118" fill="#a9a9b4" font-family="Rubik, Arial, sans-serif" font-size="12">Будівництво сторінки</text>
+          <text x="36" y="170" fill="#fff" font-family="Rubik, Arial, sans-serif" font-size="56" font-weight="700" letter-spacing="-1">№ 404</text>
+          <path d="M38 184H230" stroke="#fff" stroke-opacity=".15"/>
+          <g font-family="Open Sans, Arial, sans-serif" font-size="11.5">
+            <text x="38" y="204" fill="#a9a9b4">Підрядник: <tspan fill="#fff" font-weight="700">ПП «Престижбуд»</tspan></text>
+            <text x="38" y="226" fill="#a9a9b4">Стан робіт: <tspan fill="#ff8f03" font-weight="700">котлован</tspan></text>
+          </g>
+          <!-- brick logo strip -->
+          <path d="M214 100h18v8h-18zM205 108h18v8h-18zM223 108h9v8h-9z" fill="#7a2a2a" opacity=".9"/>
+        </g>
+
+        <!-- soil pile -->
+        <path d="M520 330c8-26 26-40 44-40s30 16 36 40Z" fill="#c9bba6"/>
+        <path d="M534 316c8-4 14-2 18 2M560 302c6-2 12 0 15 4" stroke="#a89a85" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+        <!-- excavator: tracks + body -->
+        <g>
+          <rect x="406" y="304" width="150" height="26" rx="13" fill="#272733"/>
+          <g fill="#5d5d68"><circle cx="420" cy="317" r="7"/><circle cx="446" cy="317" r="5"/><circle cx="470" cy="317" r="5"/><circle cx="494" cy="317" r="5"/><circle cx="518" cy="317" r="5"/><circle cx="542" cy="317" r="7"/></g>
+          <rect x="430" y="294" width="102" height="10" fill="#14141c"/>
+          <path d="M416 294V250a8 8 0 0 1 8-8h44l14 52Z" fill="#ff8f03"/>
+          <path d="M478 294l-14-52h52a12 12 0 0 1 12 12v40Z" fill="#e67f00"/>
+          <rect x="512" y="262" width="34" height="32" rx="4" fill="#272733"/>
+          <path d="M428 252h34l10 34h-44Z" fill="#14141c"/>
+          <path d="M432 256h26l7 26h-33Z" fill="#a9d3f0" opacity=".55"/>
+          <rect x="486" y="254" width="26" height="6" fill="#14141c" opacity=".35"/>
+          <rect x="440" y="236" width="10" height="6" fill="#14141c"/>
+          <circle class="pb404__lamp" cx="445" cy="232" r="4.5" fill="#ff8f03"/>
+        </g>
+
+        <!-- excavator arm (boom + stick + bucket) -->
+        <g class="pb404__arm">
+          <path d="M428 252L360 160" stroke="#ff8f03" stroke-width="18" stroke-linecap="round"/>
+          <path d="M428 252L360 160" stroke="#e67f00" stroke-width="4" stroke-linecap="round" transform="translate(5 2)"/>
+          <path d="M360 160L322 326" stroke="#ff8f03" stroke-width="13" stroke-linecap="round"/>
+          <path d="M412 212L374 176" stroke="#c7c7cf" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="360" cy="160" r="7" fill="#14141c"/>
+          <circle cx="428" cy="252" r="7" fill="#14141c"/>
+          <g class="pb404__bucket">
+            <path d="M318 322l-30 6c-4 12 2 26 14 30l26-4Z" fill="#14141c"/>
+            <path d="M292 352l-4 6M300 356l-3 7M308 357l-2 7" stroke="#14141c" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="318" cy="330" r="5" fill="#5d5d68"/>
+          </g>
+          <circle class="pb404__dust" cx="300" cy="346" r="5" fill="#c9bba6"/>
+          <circle class="pb404__dust" cx="290" cy="340" r="4" fill="#c9bba6"/>
+          <circle class="pb404__dust" cx="310" cy="350" r="3.5" fill="#c9bba6"/>
+        </g>
+
+        <!-- cone -->
+        <g transform="translate(226 300)">
+          <path d="M8 0h8l8 30H0Z" fill="#ff8f03"/>
+          <path d="M5 12h14l2 7H3Z" fill="#fff"/>
+          <rect x="-4" y="28" width="32" height="4" rx="2" fill="#14141c"/>
+        </g>
+      </svg>
+    </figure>
   </div>
 </section>
 </main>
