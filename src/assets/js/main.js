@@ -458,6 +458,8 @@
   const slidesBox = $('[data-slides]');
   if (slidesBox) {
     const slides = $$('.hero__slide', slidesBox);
+    const wslides = $$('.hero__wslide', slidesBox);
+    const num = $('[data-slide-num]', slidesBox);
     const dots = $$('[data-slide-to]', slidesBox);
     const link = $('[data-slide-link]', slidesBox);
     const cat = $('[data-slide-cat]', slidesBox);
@@ -470,14 +472,16 @@
       if (i === cur) return;
       slides[cur].classList.remove('is-active');
       slides[cur].setAttribute('aria-hidden', 'true');
+      if (wslides[cur]) wslides[cur].classList.remove('is-active');
       dots[cur].classList.remove('is-active');
       dots[cur].removeAttribute('aria-current');
       cur = i;
       const sl = slides[cur];
       sl.classList.add('is-active');
       sl.removeAttribute('aria-hidden');
-      const im = sl.querySelector('img');
-      if (im) im.loading = 'eager';
+      [sl, wslides[cur]].forEach((el) => { const im = el && el.querySelector('img'); if (im) im.loading = 'eager'; });
+      if (wslides[cur]) wslides[cur].classList.add('is-active');
+      if (num) num.textContent = String(cur + 1).padStart(2, '0');
       dots[cur].classList.add('is-active');
       dots[cur].setAttribute('aria-current', 'true');
       link.href = sl.dataset.href;
@@ -495,15 +499,16 @@
     dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
     pauseBtn.addEventListener('click', () => setPaused(!slidesBox.classList.contains('is-paused')));
     slidesBox.addEventListener('animationend', (e) => { if (e.animationName === 'dotFill') go(cur + 1); });
-    slidesBox.addEventListener('mouseenter', () => slidesBox.classList.add('is-hold'));
-    slidesBox.addEventListener('mouseleave', () => slidesBox.classList.remove('is-hold'));
-    slidesBox.addEventListener('focusin', () => slidesBox.classList.add('is-hold'));
-    slidesBox.addEventListener('focusout', () => slidesBox.classList.remove('is-hold'));
+    // hold while the pointer or focus is on the caption (the slide is being read)
+    cap.addEventListener('mouseenter', () => slidesBox.classList.add('is-hold'));
+    cap.addEventListener('mouseleave', () => slidesBox.classList.remove('is-hold'));
+    cap.addEventListener('focusin', () => slidesBox.classList.add('is-hold'));
+    cap.addEventListener('focusout', () => slidesBox.classList.remove('is-hold'));
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([en]) => slidesBox.classList.toggle('is-offscreen', !en.isIntersecting)).observe(slidesBox);
     }
     // warm up the next images once the page has settled
-    window.addEventListener('load', () => setTimeout(() => slides.forEach((sl) => { const im = sl.querySelector('img'); if (im) im.loading = 'eager'; }), 1200));
+    window.addEventListener('load', () => setTimeout(() => slides.concat(wslides).forEach((sl) => { const im = sl.querySelector('img'); if (im) im.loading = 'eager'; }), 1200));
     slidesBox.setAttribute('data-ready', '');
     setPaused(reduceMotion);
   }

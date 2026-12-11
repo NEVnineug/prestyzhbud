@@ -8,10 +8,10 @@ import { page } from './layout.mjs';
 
 /* Hero slideshow — real objects only (photo + project it belongs to). */
 const heroSlides = [
-  { img: 'solonka-1', slug: 'solonka-cottage', pos: '50% 60%' },
-  { img: 'arsen-2', slug: 'arsen', pos: '40% 60%' },
-  { img: 'galelectro-2', slug: 'будівництво', pos: '50% 55%' },
-  { img: 'elevator-1', slug: 'elevator', pos: '50% 50%' },
+  { img: 'solonka-1', slug: 'solonka-cottage', pos: '60% 55%' },
+  { img: 'arsen-1', slug: 'arsen', pos: '70% 60%' },
+  { img: 'galelectro-2', slug: 'будівництво', pos: '65% 45%' },
+  { img: 'peninsula-1', slug: 'the-peninsula', pos: '45% 55%' },
 ];
 
 /* Bento tiles for the three service groups (hi-res photos where they exist). */
@@ -44,8 +44,20 @@ export function home(ctx) {
     `<ul class="marquee__row"${hidden ? ' aria-hidden="true"' : ''}>${marqueeItems.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
 
   const body = `
-<section class="hero grain" aria-labelledby="hero-title">
-  <div class="hero__bg" aria-hidden="true"></div>
+<section class="hero grain" aria-labelledby="hero-title" data-slides>
+  <div class="hero__media" role="group" aria-roledescription="карусель" aria-label="Реалізовані обʼєкти">
+    ${heroSlides
+      .map((s, i) => {
+        const p = projectBySlug[s.slug];
+        return `<figure class="hero__slide${i === 0 ? ' is-active' : ''}" data-href="${projectUrl(p.slug)}" data-title="${esc(p.short)}" data-cat="${esc(categories[p.category])}" aria-roledescription="слайд" aria-label="${i + 1} з ${heroSlides.length}: ${esc(p.short)}"${i === 0 ? '' : ' aria-hidden="true"'} style="--pos:${s.pos}">${img(s.img, { alt: p.title, sizes: '100vw', eager: i === 0, priority: i === 0 })}</figure>`;
+      })
+      .join('')}
+  </div>
+  <div class="hero__shade" aria-hidden="true"></div>
+  <div class="hero__window" aria-hidden="true">
+    ${heroSlides.map((s, i) => `<div class="hero__wslide${i === 0 ? ' is-active' : ''}" style="--pos:${s.pos}">${img(s.img, { alt: '', sizes: '100vw', eager: i === 0 })}</div>`).join('')}
+  </div>
+  <div class="hero__gate" aria-hidden="true">${archLines('hero__arch')}<span class="hero__legs"></span></div>
   <div class="container hero__inner">
     <div class="hero__content">
       <p class="eyebrow eyebrow--light">Будівельна компанія · Львів</p>
@@ -56,40 +68,25 @@ export function home(ctx) {
         <a class="btn btn--ghost-light btn--lg" href="/projects/">Наші обʼєкти</a>
       </div>
     </div>
-    <div class="hero__visual" data-slides aria-roledescription="карусель" aria-label="Реалізовані обʼєкти">
-      ${archLines('hero__arch')}
-      <div class="hero__frame">
-        ${heroSlides
-          .map((s, i) => {
-            const p = projectBySlug[s.slug];
-            return `<figure class="hero__slide${i === 0 ? ' is-active' : ''}" data-href="${projectUrl(p.slug)}" data-title="${esc(p.short)}" data-cat="${esc(categories[p.category])}" aria-roledescription="слайд" aria-label="${i + 1} з ${heroSlides.length}: ${esc(p.short)}"${i === 0 ? '' : ' aria-hidden="true"'} style="--pos:${s.pos}">${img(s.img, {
-              alt: p.title,
-              sizes: '(min-width: 1024px) 44vw, 92vw',
-              eager: i === 0,
-              priority: i === 0,
-            })}</figure>`;
-          })
-          .join('')}
-      </div>
-      <div class="hero__caption">
-        <a class="hero__caption-link" href="${projectUrl(heroSlides[0].slug)}" data-slide-link>
-          <span class="hero__caption-label" data-slide-cat>${esc(categories[projectBySlug[heroSlides[0].slug].category])}</span>
-          <span class="hero__caption-title" data-slide-title>${esc(projectBySlug[heroSlides[0].slug].short)}</span>
-          ${icon.arrowUpRight}
-        </a>
-        <div class="hero__controls">
-          ${heroSlides.map((s, i) => `<button class="hero__dot${i === 0 ? ' is-active' : ''}" type="button" data-slide-to="${i}" aria-label="Показати обʼєкт ${i + 1}: ${esc(projectBySlug[s.slug].short)}"${i === 0 ? ' aria-current="true"' : ''}><span></span></button>`).join('')}
-          <button class="hero__pause" type="button" data-slide-pause aria-label="Зупинити показ слайдів">${icon.pause}${icon.play}</button>
-        </div>
+    <div class="hero__caption">
+      <p class="hero__count" aria-hidden="true"><b data-slide-num>01</b> / ${pad(heroSlides.length)}</p>
+      <a class="hero__caption-link" href="${projectUrl(heroSlides[0].slug)}" data-slide-link>
+        <span class="hero__caption-label" data-slide-cat>${esc(categories[projectBySlug[heroSlides[0].slug].category])}</span>
+        <span class="hero__caption-title" data-slide-title>${esc(projectBySlug[heroSlides[0].slug].short)}</span>
+        ${icon.arrowUpRight}
+      </a>
+      <div class="hero__controls">
+        ${heroSlides.map((s, i) => `<button class="hero__dot${i === 0 ? ' is-active' : ''}" type="button" data-slide-to="${i}" aria-label="Показати обʼєкт ${i + 1}: ${esc(projectBySlug[s.slug].short)}"${i === 0 ? ' aria-current="true"' : ''}><span></span></button>`).join('')}
+        <button class="hero__pause" type="button" data-slide-pause aria-label="Зупинити показ слайдів">${icon.pause}${icon.play}</button>
       </div>
     </div>
   </div>
   <div class="container">
     <ul class="facts" aria-label="Ключові факти">
-      <li class="facts__item"><span class="facts__value facts__value--num"><span data-count="15">15</span>+</span><span class="facts__label">років досвіду<br>у будівництві</span></li>
-      <li class="facts__item"><span class="facts__value facts__value--sm">${icon.shield}Ліцензія</span><span class="facts__label">${esc(site.license)} на всі<br>будівельні роботи</span></li>
-      <li class="facts__item"><span class="facts__value facts__value--sm">${icon.doc}Офіційно</span><span class="facts__label">Договір, платник ПДВ<br>на загальних засадах</span></li>
-      <li class="facts__item"><span class="facts__value facts__value--sm">${icon.crane}Своя техніка</span><span class="facts__label">Автокрани, екскаватор,<br>самоскиди, компресор</span></li>
+      <li class="facts__item"><span class="facts__value facts__value--num"><span data-count="15">15</span>+</span><span class="facts__label">років досвіду <br>у будівництві</span></li>
+      <li class="facts__item"><span class="facts__value facts__value--sm">${icon.shield}Ліцензія</span><span class="facts__label">${esc(site.license)} на всі <br>будівельні роботи</span></li>
+      <li class="facts__item"><span class="facts__value facts__value--sm">${icon.doc}Офіційно</span><span class="facts__label">Договір, платник ПДВ <br>на загальних засадах</span></li>
+      <li class="facts__item"><span class="facts__value facts__value--sm">${icon.crane}Своя техніка</span><span class="facts__label">Автокрани, екскаватор, <br>самоскиди, компресор</span></li>
     </ul>
   </div>
 </section>
