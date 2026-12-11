@@ -12,13 +12,21 @@
   /* ── header: scrolled state + mobile action bar ─────────────────────── */
   const header = $('[data-header]');
   const mbar = $('.mbar');
+  let lastY = window.scrollY;
   const onScroll = () => {
     const y = window.scrollY;
-    if (header) header.classList.toggle('is-scrolled', y > 12);
+    if (header) {
+      header.classList.toggle('is-scrolled', y > 12);
+      const busy = header.classList.contains('is-open') || document.body.classList.contains('nav-open') || header.contains(document.activeElement);
+      if (!busy && y > lastY + 6 && y > 360) header.classList.add('is-hidden');
+      else if (y < lastY - 6 || y <= 360 || busy) header.classList.remove('is-hidden');
+    }
     if (mbar) mbar.classList.toggle('is-visible', y > 480);
+    lastY = y;
   };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+  if (header) header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
 
   /* ── mega menu ──────────────────────────────────────────────────────── */
   const megaToggle = $('[data-mega-toggle]');
@@ -332,23 +340,172 @@
     const main = $('#main'); if (main) main.focus({ preventScroll: true });
   }));
 
-  /* ── reveal on scroll ───────────────────────────────────────────────── */
-  const revealEls = $$('.reveal');
-  if ('IntersectionObserver' in window && !reduceMotion) {
+  /* ── motion system ──────────────────────────────────────────────────── */
+  const canAnimate = 'IntersectionObserver' in window && !reduceMotion;
+  const onView = (els, cb, opts = { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }) => {
+    if (!els.length) return;
+    if (!canAnimate) { els.forEach((el) => cb(el)); return; }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { cb(en.target); io.unobserve(en.target); } });
+    }, opts);
+    els.forEach((el) => io.observe(el));
+  };
+
+  // fade-up blocks (staggered among siblings) and image curtain reveals
+  // (a fully clipped element never reports as intersecting, so watch its parent)
+  const curtains = $$('.reveal-img');
+  onView([...new Set(curtains.map((el) => el.parentElement))], (parent) => {
+    curtains.filter((el) => el.parentElement === parent).forEach((el) => el.classList.add('is-in'));
+  });
+  onView($$('.reveal'), (el) => {
+    if (canAnimate && el.classList.contains('reveal')) {
+      const sibs = Array.from(el.parentElement.children).filter((c) => c.classList.contains('reveal'));
+      el.style.transitionDelay = `${Math.min(Math.max(0, sibs.indexOf(el)), 6) * 70}ms`;
+    }
+    el.classList.add('is-in');
+  });
+
+  // headings: word-by-word mask reveal (text stays in the DOM for assistive tech)
+  const splitWords = (el) => {
+    let i = 0;
+    const walk = (node) => {
+      Array.from(node.childNodes).forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/([ \t\n\r]+)/).forEach((part) => {
+            if (!part) return;
+            if (/^[ \t\n\r]+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const w = document.createElement('span');
+            w.className = 'w';
+            const inner = document.createElement('span');
+            inner.textContent = part;
+            inner.style.setProperty('--i', i++);
+            w.appendChild(inner);
+            frag.appendChild(w);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+      });
+    };
+    walk(el);
+    el.classList.add('split');
+  };
+  if (canAnimate) {
+    const heads = $$('[data-split]');
+    heads.forEach(splitWords);
+    onView(heads, (el) => el.classList.add('is-in'), { threshold: 0.2 });
+  }
+
+  // brand arch: rings and rungs draw in when visible
+  onView($$('.arch-lines'), (el) => el.classList.add('is-drawn'), { threshold: 0.15 });
+
+  // counters (final value is in the HTML; animation is an enhancement)
+  const fmt = (n, el) => (el.dataset.format === 'space' ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : String(n));
+  const counters = $$('[data-count]');
+  if (canAnimate) counters.forEach((el) => { el.textContent = fmt(0, el); });
+  onView(counters, (el) => {
+    const to = +el.dataset.count;
+    if (!canAnimate) { el.textContent = fmt(to, el); return; }
+    const t0 = performance.now();
+    const dur = 1600;
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(2, -10 * k);
+      el.textContent = fmt(Math.round(to * (k === 1 ? 1 : e)), el);
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, { threshold: 0.5 });
+
+  // statement: words fill in as the paragraph scrolls through the viewport
+  const fillEl = $('[data-fill]');
+  if (fillEl) {
+    const words = $$('.sw', fillEl);
+    if (!canAnimate) words.forEach((w) => w.classList.add('is-on'));
+    else {
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const r = fillEl.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const start = vh * 0.9;
+        const end = vh * 0.45;
+        const p = Math.min(1, Math.max(0, (start - r.top) / (r.height + start - end)));
+        const n = Math.round(p * words.length);
+        words.forEach((w, i) => w.classList.toggle('is-on', i < n));
+      };
+      window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+      update();
+    }
+  }
+
+  // turnkey steps: the step crossing the middle of the screen is active
+  const tsteps = $('[data-tsteps]');
+  if (tsteps && 'IntersectionObserver' in window) {
+    const items = $$('.tsteps__item', tsteps);
+    const stage = $('[data-stage]');
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
-        const el = en.target;
-        const sibs = Array.from(el.parentElement.children).filter((c) => c.classList.contains('reveal'));
-        const i = Math.max(0, sibs.indexOf(el));
-        el.style.transitionDelay = `${Math.min(i, 6) * 60}ms`;
-        el.classList.add('is-in');
-        io.unobserve(el);
+        items.forEach((it) => it.classList.toggle('is-active', it === en.target));
+        if (stage) stage.textContent = en.target.dataset.step;
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    revealEls.forEach((el) => io.observe(el));
-  } else {
-    revealEls.forEach((el) => el.classList.add('is-in'));
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    items.forEach((it) => io.observe(it));
+  }
+
+  // hero slideshow: the active progress bar's CSS animation drives the timing
+  const slidesBox = $('[data-slides]');
+  if (slidesBox) {
+    const slides = $$('.hero__slide', slidesBox);
+    const dots = $$('[data-slide-to]', slidesBox);
+    const link = $('[data-slide-link]', slidesBox);
+    const cat = $('[data-slide-cat]', slidesBox);
+    const title = $('[data-slide-title]', slidesBox);
+    const cap = $('.hero__caption', slidesBox);
+    const pauseBtn = $('[data-slide-pause]', slidesBox);
+    let cur = 0;
+    const go = (i) => {
+      i = (i + slides.length) % slides.length;
+      if (i === cur) return;
+      slides[cur].classList.remove('is-active');
+      slides[cur].setAttribute('aria-hidden', 'true');
+      dots[cur].classList.remove('is-active');
+      dots[cur].removeAttribute('aria-current');
+      cur = i;
+      const sl = slides[cur];
+      sl.classList.add('is-active');
+      sl.removeAttribute('aria-hidden');
+      const im = sl.querySelector('img');
+      if (im) im.loading = 'eager';
+      dots[cur].classList.add('is-active');
+      dots[cur].setAttribute('aria-current', 'true');
+      link.href = sl.dataset.href;
+      cat.textContent = sl.dataset.cat;
+      title.textContent = sl.dataset.title;
+      cap.classList.remove('is-changing');
+      void cap.offsetWidth;
+      cap.classList.add('is-changing');
+    };
+    const setPaused = (v) => {
+      slidesBox.classList.toggle('is-paused', v);
+      slidesBox.classList.toggle('is-playing', !v);
+      pauseBtn.setAttribute('aria-label', v ? 'Продовжити показ слайдів' : 'Зупинити показ слайдів');
+    };
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    pauseBtn.addEventListener('click', () => setPaused(!slidesBox.classList.contains('is-paused')));
+    slidesBox.addEventListener('animationend', (e) => { if (e.animationName === 'dotFill') go(cur + 1); });
+    slidesBox.addEventListener('mouseenter', () => slidesBox.classList.add('is-hold'));
+    slidesBox.addEventListener('mouseleave', () => slidesBox.classList.remove('is-hold'));
+    slidesBox.addEventListener('focusin', () => slidesBox.classList.add('is-hold'));
+    slidesBox.addEventListener('focusout', () => slidesBox.classList.remove('is-hold'));
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([en]) => slidesBox.classList.toggle('is-offscreen', !en.isIntersecting)).observe(slidesBox);
+    }
+    // warm up the next images once the page has settled
+    window.addEventListener('load', () => setTimeout(() => slides.forEach((sl) => { const im = sl.querySelector('img'); if (im) im.loading = 'eager'; }), 1200));
+    slidesBox.setAttribute('data-ready', '');
+    setPaused(reduceMotion);
   }
 
   /* ── horizontal rail prev/next ──────────────────────────────────────── */
@@ -358,12 +515,26 @@
     if (!nav) return;
     const prev = nav.querySelector('[data-rail-prev]');
     const next = nav.querySelector('[data-rail-next]');
+    const bar = $('[data-rail-bar]');
     const update = () => {
       const max = rail.scrollWidth - rail.clientWidth - 2;
       nav.hidden = max <= 0;
       prev.disabled = rail.scrollLeft <= 2;
       next.disabled = rail.scrollLeft >= max;
+      if (bar) bar.parentElement.style.setProperty('--p', Math.min(1, (rail.scrollLeft + rail.clientWidth) / rail.scrollWidth).toFixed(3));
     };
+    // drag to scroll with a mouse (touch scrolls natively)
+    let down = false; let moved = false; let x0 = 0; let l0 = 0;
+    rail.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button !== 0) return; down = true; moved = false; x0 = e.clientX; l0 = rail.scrollLeft; });
+    window.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - x0;
+      if (!moved && Math.abs(dx) > 5) { moved = true; rail.classList.add('is-dragging'); }
+      if (moved) rail.scrollLeft = l0 - dx;
+    });
+    window.addEventListener('pointerup', () => { if (!down) return; down = false; rail.classList.remove('is-dragging'); });
+    rail.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    rail.addEventListener('dragstart', (e) => e.preventDefault());
     const step = (dir) => {
       const card = rail.querySelector('li');
       const w = card ? card.getBoundingClientRect().width + 16 : rail.clientWidth * 0.8;

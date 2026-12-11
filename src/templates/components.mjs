@@ -7,16 +7,16 @@ import { quoteForm } from './layout.mjs';
 export const sectionHead = ({ eyebrow, title, text, id, action, cls = '' }) => `<div class="shead ${cls}">
   <div class="shead__main">
     ${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}
-    <h2 class="shead__title"${id ? ` id="${id}"` : ''}>${title}</h2>
+    <h2 class="shead__title"${id ? ` id="${id}"` : ''} data-split>${title}</h2>
   </div>
   ${text || action ? `<div class="shead__aside">${text ? `<p>${text}</p>` : ''}${action || ''}</div>` : ''}
 </div>`;
 
-export function projectCard(p, { sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw', cls = '', eager = false, headingLevel = 3 } = {}) {
+export function projectCard(p, { sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw', cls = '', eager = false, headingLevel = 3, image } = {}) {
   const h = `h${headingLevel}`;
   return `<article class="pcard ${cls}" data-category="${p.category}">
   <a class="pcard__link" href="${projectUrl(p.slug)}">
-    <div class="pcard__media">${img(p.images[0], { alt: p.title, sizes, eager })}</div>
+    <div class="pcard__media">${img(image || p.images[0], { alt: p.title, sizes, eager })}</div>
     <div class="pcard__body">
       <p class="pcard__meta"><span>${esc(categories[p.category])}</span><span>${esc(p.work)}</span></p>
       <${h} class="pcard__title">${esc(p.title)}</${h}>
@@ -77,10 +77,11 @@ export function stepsBlock({ title = 'Етапи будівництва під �
 /** Large lead form band, used on most pages. */
 export function ctaBand({ id = 'cta', title = 'Розрахуємо вартість вашого проекту безкоштовно', text = 'Не вагайтесь! Відправте запит — ми перетелефонуємо, уточнимо деталі та підготуємо розрахунок вартості будівництва.', source = '' } = {}) {
   return `<section class="section cta-band" id="${id}" aria-labelledby="${id}-title">
+  ${archLines('cta-band__arch')}
   <div class="container cta-band__inner">
     <div class="cta-band__text">
       <p class="eyebrow eyebrow--dark">Безкоштовний розрахунок</p>
-      <h2 class="cta-band__title" id="${id}-title">${title}</h2>
+      <h2 class="cta-band__title" id="${id}-title" data-split>${title}</h2>
       <p>${text}</p>
       <div class="cta-band__contacts">
         <p class="cta-band__label">Або зателефонуйте</p>
@@ -95,15 +96,15 @@ export function ctaBand({ id = 'cta', title = 'Розрахуємо вартіс
 </section>`;
 }
 
-export function servicesIndex({ exclude, headingLevel = 3 } = {}) {
-  const list = services.filter((s) => s.slug !== exclude);
+export function servicesIndex({ exclude, group, headingLevel = 3 } = {}) {
+  const list = services.filter((s) => s.slug !== exclude && (!group || s.group === group));
   const h = `h${headingLevel}`;
   return `<ul class="srows">
   ${list
     .map(
       (s, i) => `<li class="srow reveal">
     <a class="srow__link" href="${serviceUrl(s.slug)}">
-      <span class="srow__num">${pad(i + 1)}</span>
+      <span class="srow__num">${pad((group ? services.indexOf(s) : i) + 1)}</span>
       <${h} class="srow__title">${esc(s.title)}</${h}>
       <p class="srow__text">${esc(s.short)}</p>
       <span class="srow__media" aria-hidden="true">${img(s.image, { alt: '', sizes: '280px' })}</span>

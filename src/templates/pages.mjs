@@ -13,12 +13,12 @@ function innerHero({ crumbs, eyebrow, title, lead, image, imageAlt, actions = ''
     <div class="phero__text">
       ${crumbs}
       ${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}
-      <h1 class="phero__title" id="page-title">${title}</h1>
+      <h1 class="phero__title" id="page-title" data-split>${title}</h1>
       ${lead ? `<p class="phero__lead">${lead}</p>` : ''}
       ${actions ? `<div class="phero__actions">${actions}</div>` : ''}
       ${aside}
     </div>
-    ${image ? heroArch(image, imageAlt || '', { cls: 'phero__visual' }) : ''}
+    ${image ? heroArch(image, imageAlt || '', { cls: 'phero__visual' }) : archLines('phero__arch')}
   </div>
 </section>`;
 }
@@ -37,28 +37,20 @@ ${innerHero({
   lead: 'Основа нашого бізнесу — продуктивна взаємодія з клієнтами, що базується на довірі та взаємоповазі. Кожен клієнт може розраховувати на наш час і увагу та цілковито покластися на компетентність і надійність нашої роботи.',
   actions: heroActions,
 })}
-<section class="section section--tight" aria-label="Напрямки">
+<section class="section section--tight scatalog" aria-label="Каталог послуг">
   <div class="container">
-    <div class="sgroups sgroups--hub">
-      ${groups
-        .map(
-          (g, gi) => `<div class="sgroup">
-        <p class="sgroup__index" aria-hidden="true">${pad(gi + 1)}</p>
-        <h2 class="sgroup__title">${esc(g.title)}</h2>
-        <p class="sgroup__text">${esc(g.text)}</p>
-        <ul class="sgroup__list">
-          ${services.filter((s) => s.group === g.id).map((s) => `<li><a href="${serviceUrl(s.slug)}">${esc(s.nav)}${icon.arrow}</a></li>`).join('')}
-        </ul>
-      </div>`,
-        )
-        .join('')}
-    </div>
-  </div>
-</section>
-<section class="section section--paper" aria-labelledby="all-services">
-  <div class="container">
-    ${sectionHead({ eyebrow: 'Каталог', title: 'Усі послуги', id: 'all-services', text: 'Оберіть напрямок, щоб дізнатися склад робіт, особливості та реалізовані обʼєкти.' })}
-    ${servicesIndex()}
+    ${groups
+      .map(
+        (g, gi) => `<div class="scatalog__group">
+      <div class="scatalog__head">
+        <p class="scatalog__index" aria-hidden="true">${pad(gi + 1)} <span>/ ${pad(groups.length)}</span></p>
+        <h2 class="scatalog__title" id="sg-${g.id}">${esc(g.title)}</h2>
+        <p class="scatalog__text">${esc(g.text)}</p>
+      </div>
+      ${servicesIndex({ group: g.id })}
+    </div>`,
+      )
+      .join('')}
   </div>
 </section>
 ${stepsBlock({ title: 'Етапи будівництва під ключ', intro: 'Один підрядник на всіх етапах — від ділянки й проекту до благоустрою території.' })}
@@ -335,7 +327,7 @@ export function projectPage(ctx, p) {
   <div class="container">
     ${bc.html}
     <div class="project-hero__head">
-      <h1 class="phero__title" id="page-title">${esc(p.title)}</h1>
+      <h1 class="phero__title" id="page-title" data-split>${esc(p.title)}</h1>
       <a class="link-arrow" href="/projects/">${icon.arrowLeft} Усі обʼєкти</a>
     </div>
   </div>
@@ -343,7 +335,7 @@ export function projectPage(ctx, p) {
     <div class="gallery gallery--${Math.min(p.images.length, 3)}" data-gallery>
       ${p.images
         .map(
-          (im, i) => `<a class="gallery__item" href="${imgLargest(im)}" data-gallery-item aria-label="Відкрити фото ${i + 1} з ${p.images.length}">
+          (im, i) => `<a class="gallery__item reveal-img" href="${imgLargest(im)}" data-gallery-item aria-label="Відкрити фото ${i + 1} з ${p.images.length}">
         ${img(im, { alt: `${p.title} — фото ${i + 1}`, sizes: i === 0 ? '(min-width: 1024px) 66vw, 100vw' : '(min-width: 1024px) 33vw, 50vw', eager: i === 0, priority: i === 0 })}
         <span class="gallery__zoom" aria-hidden="true">${icon.expand}</span>
       </a>`,
@@ -438,11 +430,11 @@ ${innerHero({
   </div>
 </section>
 <section class="section section--ink" aria-labelledby="principles-title">
-  <div class="container why__inner">
+  <div class="container why__principles why__principles--flush">
     <div class="why__head">
       <p class="eyebrow eyebrow--light">Принципи роботи</p>
-      <h2 class="shead__title" id="principles-title">Досвід у будівництві</h2>
-      <p class="why__big"><span>15</span><sup>+</sup></p>
+      <h2 class="shead__title" id="principles-title" data-split>Досвід у будівництві</h2>
+      <p class="why__big"><span data-count="15">15</span>+</p>
       <p class="why__caption">років на ринку будівництва Львова та області</p>
     </div>
     <ol class="plist plist--light">

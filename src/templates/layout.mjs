@@ -239,7 +239,7 @@ function quoteModal() {
 }
 
 function footer() {
-  return `<footer class="footer">
+  return `<footer class="footer grain">
   <div class="container">
     <div class="footer__grid">
       <div class="footer__brand">
@@ -274,6 +274,7 @@ function footer() {
       <a href="#top" class="footer__top" data-scroll-top>Нагору ${icon.arrow}</a>
     </div>
   </div>
+  <p class="footer__mark" aria-hidden="true">Престижбуд</p>
 </footer>
 <div class="mbar" aria-label="Швидкий звʼязок">
   <a class="mbar__btn" href="${site.phoneHref}">${icon.phone}<span>Подзвонити</span></a>

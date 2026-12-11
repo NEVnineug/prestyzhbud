@@ -35,13 +35,15 @@ export const imgLargest = (name) => {
   return `/assets/img/photos/${name}-${m.sizes[m.sizes.length - 1]}.webp`;
 };
 
-const svg = (d, extra = '') =>
-  `<svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"${extra}>${d}</svg>`;
+const svg = (d, extra = '', cls = '') =>
+  `<svg class="icon${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"${extra}>${d}</svg>`;
 
 export const icon = {
-  arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
-  arrowUpRight: svg('<path d="M7 17 17 7M8 7h9v9"/>'),
+  arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>', '', 'icon--arrow'),
+  arrowUpRight: svg('<path d="M7 17 17 7M8 7h9v9"/>', '', 'icon--arrow'),
   arrowLeft: svg('<path d="M19 12H5M11 18l-6-6 6-6"/>'),
+  pause: svg('<path d="M9 6v12M15 6v12"/>'),
+  play: svg('<path d="M8 5.5v13l10.5-6.5z"/>'),
   phone: svg('<path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 6.9 6.9l1.3-2 4 1.6V19a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>'),
   mail: svg('<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 6 8.5 7 8.5-7"/>'),
   pin: svg('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
@@ -63,13 +65,13 @@ export const icon = {
 
 /** Decorative arch with "rungs" — derived from the logo's arch. */
 export const archLines = (cls = '') => `<svg class="arch-lines ${cls}" viewBox="0 0 400 210" fill="none" aria-hidden="true" focusable="false">
-  <path d="M10 205a190 190 0 0 1 380 0" stroke="currentColor" stroke-width="1.5"/>
-  <path d="M34 205a166 166 0 0 1 332 0" stroke="currentColor" stroke-width="1.5"/>
+  <path pathLength="1" d="M10 205a190 190 0 0 1 380 0" stroke="currentColor" stroke-width="1.5"/>
+  <path pathLength="1" d="M34 205a166 166 0 0 1 332 0" stroke="currentColor" stroke-width="1.5"/>
   ${Array.from({ length: 19 }, (_, i) => {
     const a = Math.PI - (i * Math.PI) / 18;
     const c = Math.cos(a), s = Math.sin(a);
     const x1 = 200 + 166 * c, y1 = 205 - 166 * s, x2 = 200 + 190 * c, y2 = 205 - 190 * s;
-    return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="currentColor" stroke-width="1.5"/>`;
+    return `<path pathLength="1" style="--i:${i}" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="currentColor" stroke-width="1.5"/>`;
   }).join('')}
 </svg>`;
 

@@ -92,7 +92,7 @@ if (BASE || PREVIEW) {
     if (file.endsWith('.html')) {
       let html = readFileSync(file, 'utf8');
       html = html
-        .replace(/(\s(?:href|src|action|poster)=")(\/[^"]*)"/g, (_, a, u) => `${a}${prefix(u)}"`)
+        .replace(/(\s(?:href|src|action|poster|data-href)=")(\/[^"]*)"/g, (_, a, u) => `${a}${prefix(u)}"`)
         .replace(/(\ssrcset=")([^"]*)"/g, (_, a, v) => `${a}${v.split(',').map((part) => { const [u, ...rest] = part.trim().split(/\s+/); return [prefix(u), ...rest].join(' '); }).join(', ')}"`)
         .replace(/(http-equiv="refresh" content="0; ?url=)(\/[^"]*)"/g, (_, a, u) => `${a}${prefix(u)}"`);
       if (PREVIEW && !html.includes('name="robots"')) html = html.replace('<meta name="viewport"', '<meta name="robots" content="noindex, nofollow">\n<meta name="viewport"');
